@@ -10,61 +10,40 @@
 
 #include <iostream>
 #include <string>
-
 using namespace std;
 
 #define Nil NULL
 
 struct Pelamar {
-    string idPelamar;
-    string nama;
-    string alamat;
-    string noTelepon;
-    string pendidikan;
-    string keahlian;
+    string idPelamar, nama, alamat, noTelepon, pendidikan, keahlian;
 };
 
 struct Lowongan {
-    string idLowongan;
-    string perusahaan;
-    string posisi;
-    string deskripsi;
-    string persyaratan;
+    string idLowongan, perusahaan, posisi, deskripsi, persyaratan;
     int gaji;
 };
 
 struct Lamaran {
-    string idLamaran;
-    string idLowongan;
-    string tanggal;
-    string status;
+    string idLamaran, tanggal, status;
 };
 
-struct ElmLamaran;
 struct ElmPelamar;
 struct ElmLowongan;
+struct ElmRelasi;
+struct ElmBST;
 
-typedef ElmLamaran *addressLamaran;
-typedef ElmPelamar *addressPelamar;
-typedef ElmLowongan *addressLowongan;
+typedef ElmPelamar* addressPelamar;
+typedef ElmLowongan* addressLowongan;
+typedef ElmRelasi* addressRelasi;
+typedef ElmBST* addressBST;
 
-struct ListLamaran {
-    addressLamaran first;
-};
-
-struct ElmLamaran {
-    Lamaran info;
-    addressLamaran next;
-};
+struct ListPelamar { addressPelamar first; };
+struct ListLowongan { addressLowongan first; };
+struct ListRelasi { addressRelasi first; };
 
 struct ElmPelamar {
     Pelamar info;
-    ListLamaran daftarLamaran;
     addressPelamar next;
-};
-
-struct ListPelamar {
-    addressPelamar first;
 };
 
 struct ElmLowongan {
@@ -72,47 +51,60 @@ struct ElmLowongan {
     addressLowongan next;
 };
 
-struct ListLowongan {
-    addressLowongan first;
+struct ElmRelasi {
+    Lamaran info;
+    addressPelamar pelamar;
+    addressLowongan lowongan;
+    addressRelasi next;
+};
+
+struct ElmBST {
+    addressPelamar data;
+    addressBST left;
+    addressBST right;
 };
 
 void createListPelamar(ListPelamar &L);
 void createListLowongan(ListLowongan &L);
-void createListLamaran(ListLamaran &L);
+void createListRelasi(ListRelasi &L);
+void createBST(addressBST &Root);
 
 addressPelamar alokasiPelamar(Pelamar X);
 addressLowongan alokasiLowongan(Lowongan X);
-addressLamaran alokasiLamaran(Lamaran X);
+addressRelasi alokasiRelasi(Lamaran X, addressPelamar P, addressLowongan Q);
+addressBST alokasiBST(addressPelamar P);
 
 void dealokasiPelamar(addressPelamar P);
 void dealokasiLowongan(addressLowongan P);
-void dealokasiLamaran(addressLamaran P);
+void dealokasiRelasi(addressRelasi P);
+void dealokasiBST(addressBST P);
 
 addressPelamar cariPelamar(ListPelamar L, string id);
 addressLowongan cariLowongan(ListLowongan L, string id);
-addressLamaran cariLamaran(ListPelamar L, string id);
-addressPelamar cariPemilikLamaran(ListPelamar L, string id);
+addressRelasi cariLamaran(ListRelasi L, string id);
+addressBST cariBST(addressBST Root, string id);
 
-bool tambahPelamar(ListPelamar &L, Pelamar X);
+void insertBST(addressBST &Root, addressPelamar P);
+void hapusBST(addressBST &Root, string id);
+void hapusNodeBST(addressBST &Root, addressBST P);
+
+bool tambahPelamar(ListPelamar &L, addressBST &Root, Pelamar X);
 bool tambahLowongan(ListLowongan &L, Lowongan X);
-bool tambahLamaran(ListPelamar &LP, ListLowongan LL, string idPelamar, Lamaran X);
+bool tambahLamaran(ListRelasi &LR, ListPelamar LP, ListLowongan LL, string idPelamar, string idLowongan, Lamaran X);
 
 void tampilPelamar(ListPelamar L);
 void tampilLowongan(ListLowongan L);
-void tampilLamaran(ListPelamar LP, ListLowongan LL);
-void riwayatLamaran(ListPelamar LP, ListLowongan LL, string idPelamar);
-void pelamarBerdasarkanLowongan(ListPelamar LP, ListLowongan LL, string idLowongan);
+void tampilLamaran(ListRelasi LR);
+void riwayatLamaran(ListRelasi LR, addressBST Root, string idPelamar);
+void pelamarBerdasarkanLowongan(ListRelasi LR, ListLowongan LL, string idLowongan);
 
-bool updatePelamar(ListPelamar &L, string id, Pelamar X);
+bool updatePelamar(addressBST Root, string id, Pelamar X);
 bool updateLowongan(ListLowongan &L, string id, Lowongan X);
-bool updateStatusLamaran(ListPelamar &L, string id, string status);
+bool updateStatusLamaran(ListRelasi LR, string id, string status);
 
-bool hapusPelamar(ListPelamar &L, string id);
-bool hapusLowongan(ListLowongan &L, ListPelamar &LP, string id);
-bool hapusLamaran(ListPelamar &L, string id);
-
-void hapusSemuaLamaran(ListLamaran &L);
-void hapusSemuaData(ListPelamar &LP, ListLowongan &LL);
+bool hapusLamaran(ListRelasi &L, string id);
+bool hapusPelamar(ListPelamar &L, ListRelasi &LR, addressBST &Root, string id);
+bool hapusLowongan(ListLowongan &L, ListRelasi &LR, string id);
+void hapusSemuaData(ListPelamar &LP, ListLowongan &LL, ListRelasi &LR, addressBST &Root);
 
 #endif
-

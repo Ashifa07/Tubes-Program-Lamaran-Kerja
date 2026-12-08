@@ -7,419 +7,416 @@
 
 #include "LamaranKerja.hpp"
 
-void createListPelamar(ListPelamar &L) {
-    L.first = Nil;
-}
-
-void createListLowongan(ListLowongan &L) {
-    L.first = Nil;
-}
-
-void createListLamaran(ListLamaran &L) {
-    L.first = Nil;
-}
-
+void createListPelamar(ListPelamar &L) { L.first = Nil; }
+void createListLowongan(ListLowongan &L) { L.first = Nil; }
+void createListRelasi(ListRelasi &L) { L.first = Nil; }
+void createBST(addressBST &Root) { Root = Nil; }
 addressPelamar alokasiPelamar(Pelamar X) {
     addressPelamar P = new ElmPelamar;
     P->info = X;
-    createListLamaran(P->daftarLamaran);
     P->next = Nil;
     return P;
 }
-
 addressLowongan alokasiLowongan(Lowongan X) {
     addressLowongan P = new ElmLowongan;
     P->info = X;
     P->next = Nil;
     return P;
 }
-
-addressLamaran alokasiLamaran(Lamaran X) {
-    addressLamaran P = new ElmLamaran;
-    P->info = X;
-    P->next = Nil;
-    return P;
+addressRelasi alokasiRelasi(Lamaran X, addressPelamar P, addressLowongan Q) {
+    addressRelasi R = new ElmRelasi;
+    R->info = X;
+    R->pelamar = P;
+    R->lowongan = Q;
+    R->next = Nil;
+    return R;
 }
-
-void dealokasiPelamar(addressPelamar P) {
-    delete P;
+addressBST alokasiBST(addressPelamar P) {
+    addressBST T = new ElmBST;
+    T->data = P;
+    T->left = Nil;
+    T->right = Nil;
+    return T;
 }
-
-void dealokasiLowongan(addressLowongan P) {
-    delete P;
-}
-
-void dealokasiLamaran(addressLamaran P) {
-    delete P;
-}
-
+void dealokasiPelamar(addressPelamar P) { delete P; }
+void dealokasiLowongan(addressLowongan P) { delete P; }
+void dealokasiRelasi(addressRelasi P) { delete P; }
+void dealokasiBST(addressBST P) { delete P; }
 addressPelamar cariPelamar(ListPelamar L, string id) {
     addressPelamar P = L.first;
-    while (P != Nil) {
-        if (P->info.idPelamar == id) {
-            return P;
-        }
-        P = P->next;
+    addressPelamar hasil = Nil;
+    while (P != Nil && hasil == Nil) {
+        if (P->info.idPelamar == id) hasil = P;
+        else P = P->next;
     }
-    return Nil;
+    return hasil;
 }
-
 addressLowongan cariLowongan(ListLowongan L, string id) {
     addressLowongan P = L.first;
-    while (P != Nil) {
-        if (P->info.idLowongan == id) {
-            return P;
-        }
-        P = P->next;
+    addressLowongan hasil = Nil;
+    while (P != Nil && hasil == Nil) {
+        if (P->info.idLowongan == id) hasil = P;
+        else P = P->next;
     }
-    return Nil;
+    return hasil;
 }
-
-addressLamaran cariLamaran(ListPelamar L, string id) {
-    addressPelamar P = L.first;
-    while (P != Nil) {
-        addressLamaran Q = P->daftarLamaran.first;
+addressRelasi cariLamaran(ListRelasi L, string id) {
+    addressRelasi P = L.first;
+    addressRelasi hasil = Nil;
+    while (P != Nil && hasil == Nil) {
+        if (P->info.idLamaran == id) hasil = P;
+        else P = P->next;
+    }
+    return hasil;
+}
+addressBST cariBST(addressBST Root, string id) {
+    addressBST P = Root;
+    while (P != Nil && P->data->info.idPelamar != id) {
+        if (id < P->data->info.idPelamar) P = P->left;
+        else P = P->right;
+    }
+    return P;
+}
+void insertBST(addressBST &Root, addressPelamar P) {
+    addressBST Baru = alokasiBST(P);
+    if (Root == Nil) Root = Baru;
+    else {
+        addressBST Q = Root;
+        addressBST Parent = Nil;
+        bool kiri = false;
         while (Q != Nil) {
-            if (Q->info.idLamaran == id) {
-                return Q;
+            Parent = Q;
+            if (P->info.idPelamar < Q->data->info.idPelamar) {
+                Q = Q->left;
+                kiri = true;
+            } else {
+                Q = Q->right;
+                kiri = false;
             }
-            Q = Q->next;
         }
-        P = P->next;
+        if (kiri) Parent->left = Baru;
+        else Parent->right = Baru;
     }
-    return Nil;
 }
-
-addressPelamar cariPemilikLamaran(ListPelamar L, string id) {
-    addressPelamar P = L.first;
-    while (P != Nil) {
-        addressLamaran Q = P->daftarLamaran.first;
-        while (Q != Nil) {
-            if (Q->info.idLamaran == id) {
-                return P;
+void hapusNodeBST(addressBST &Root, addressBST P) {
+    if (P->left == Nil && P->right == Nil) {
+        if (Root == P) Root = Nil;
+        else {
+            addressBST Parent = Root;
+            while (Parent != Nil && Parent->left != P && Parent->right != P) {
+                if (P->data->info.idPelamar < Parent->data->info.idPelamar) Parent = Parent->left;
+                else Parent = Parent->right;
             }
-            Q = Q->next;
+            if (Parent != Nil) {
+                if (Parent->left == P) Parent->left = Nil;
+                else Parent->right = Nil;
+            }
         }
-        P = P->next;
-    }
-    return Nil;
-}
-
-bool tambahPelamar(ListPelamar &L, Pelamar X) {
-    if (cariPelamar(L, X.idPelamar) != Nil) {
-        return false;
-    }
-    addressPelamar P = alokasiPelamar(X);
-    if (L.first == Nil) {
-        L.first = P;
+        dealokasiBST(P);
+    } else if (P->left == Nil || P->right == Nil) {
+        addressBST Anak = P->left;
+        if (Anak == Nil) Anak = P->right;
+        if (Root == P) Root = Anak;
+        else {
+            addressBST Parent = Root;
+            while (Parent != Nil && Parent->left != P && Parent->right != P) {
+                if (P->data->info.idPelamar < Parent->data->info.idPelamar) Parent = Parent->left;
+                else Parent = Parent->right;
+            }
+            if (Parent != Nil) {
+                if (Parent->left == P) Parent->left = Anak;
+                else Parent->right = Anak;
+            }
+        }
+        dealokasiBST(P);
     } else {
-        addressPelamar Q = L.first;
-        while (Q->next != Nil) {
-            Q = Q->next;
+        addressBST ParentSuccessor = P;
+        addressBST Successor = P->right;
+        while (Successor->left != Nil) {
+            ParentSuccessor = Successor;
+            Successor = Successor->left;
         }
-        Q->next = P;
+        P->data = Successor->data;
+        if (ParentSuccessor == P) ParentSuccessor->right = Successor->right;
+        else ParentSuccessor->left = Successor->right;
+        dealokasiBST(Successor);
     }
-    return true;
 }
-
+void hapusBST(addressBST &Root, string id) {
+    addressBST P = cariBST(Root, id);
+    if (P != Nil) hapusNodeBST(Root, P);
+}
+bool tambahPelamar(ListPelamar &L, addressBST &Root, Pelamar X) {
+    bool berhasil = false;
+    if (cariBST(Root, X.idPelamar) == Nil) {
+        addressPelamar P = alokasiPelamar(X);
+        if (L.first == Nil) L.first = P;
+        else {
+            addressPelamar Q = L.first;
+            while (Q->next != Nil) Q = Q->next;
+            Q->next = P;
+        }
+        insertBST(Root, P);
+        berhasil = true;
+    }
+    return berhasil;
+}
 bool tambahLowongan(ListLowongan &L, Lowongan X) {
-    if (cariLowongan(L, X.idLowongan) != Nil) {
-        return false;
-    }
-    addressLowongan P = alokasiLowongan(X);
-    if (L.first == Nil) {
+    bool berhasil = false;
+    if (cariLowongan(L, X.idLowongan) == Nil) {
+        addressLowongan P = alokasiLowongan(X);
+        P->next = L.first;
         L.first = P;
-    } else {
-        addressLowongan Q = L.first;
-        while (Q->next != Nil) {
-            Q = Q->next;
-        }
-        Q->next = P;
+        berhasil = true;
     }
-    return true;
+    return berhasil;
 }
-
-bool tambahLamaran(ListPelamar &LP, ListLowongan LL, string idPelamar, Lamaran X) {
+bool tambahLamaran(ListRelasi &LR, ListPelamar LP, ListLowongan LL, string idPelamar, string idLowongan, Lamaran X) {
+    bool berhasil = false;
     addressPelamar P = cariPelamar(LP, idPelamar);
-    if (P == Nil || cariLowongan(LL, X.idLowongan) == Nil || cariLamaran(LP, X.idLamaran) != Nil) {
-        return false;
-    }
-    addressLamaran Q = alokasiLamaran(X);
-    if (P->daftarLamaran.first == Nil) {
-        P->daftarLamaran.first = Q;
-    } else {
-        addressLamaran R = P->daftarLamaran.first;
-        while (R->next != Nil) {
-            R = R->next;
+    addressLowongan Q = cariLowongan(LL, idLowongan);
+    if (P != Nil && Q != Nil && cariLamaran(LR, X.idLamaran) == Nil) {
+        addressRelasi R = alokasiRelasi(X, P, Q);
+        if (LR.first == Nil) LR.first = R;
+        else {
+            addressRelasi S = LR.first;
+            while (S->next != Nil) S = S->next;
+            S->next = R;
         }
-        R->next = Q;
+        berhasil = true;
     }
-    return true;
+    return berhasil;
 }
-
 void tampilPelamar(ListPelamar L) {
     addressPelamar P = L.first;
-    if (P == Nil) {
-        cout << "Data pelamar kosong." << endl;
-        return;
-    }
+    if (P == Nil) cout << "Data pelamar kosong." << endl;
     while (P != Nil) {
-        cout << "\nID Pelamar       : " << P->info.idPelamar;
-        cout << "\nNama             : " << P->info.nama;
-        cout << "\nAlamat           : " << P->info.alamat;
-        cout << "\nNomor Telepon    : " << P->info.noTelepon;
-        cout << "\nPendidikan       : " << P->info.pendidikan;
-        cout << "\nKeahlian         : " << P->info.keahlian;
-        cout << "\n-----------------------------" << endl;
+        cout << "\nID Pelamar       : " << P->info.idPelamar
+             << "\nNama             : " << P->info.nama
+             << "\nAlamat           : " << P->info.alamat
+             << "\nNomor Telepon    : " << P->info.noTelepon
+             << "\nPendidikan       : " << P->info.pendidikan
+             << "\nKeahlian         : " << P->info.keahlian
+             << "\n-----------------------------" << endl;
         P = P->next;
     }
 }
-
 void tampilLowongan(ListLowongan L) {
     addressLowongan P = L.first;
-    if (P == Nil) {
-        cout << "Data lowongan kosong." << endl;
-        return;
-    }
+    if (P == Nil) cout << "Data lowongan kosong." << endl;
     while (P != Nil) {
-        cout << "\nID Lowongan      : " << P->info.idLowongan;
-        cout << "\nPerusahaan       : " << P->info.perusahaan;
-        cout << "\nPosisi           : " << P->info.posisi;
-        cout << "\nDeskripsi        : " << P->info.deskripsi;
-        cout << "\nPersyaratan      : " << P->info.persyaratan;
-        cout << "\nGaji             : Rp" << P->info.gaji;
-        cout << "\n-----------------------------" << endl;
+        cout << "\nID Lowongan      : " << P->info.idLowongan
+             << "\nPerusahaan       : " << P->info.perusahaan
+             << "\nPosisi           : " << P->info.posisi
+             << "\nDeskripsi        : " << P->info.deskripsi
+             << "\nPersyaratan      : " << P->info.persyaratan
+             << "\nGaji             : Rp" << P->info.gaji
+             << "\n-----------------------------" << endl;
         P = P->next;
     }
 }
-
-void tampilLamaran(ListPelamar LP, ListLowongan LL) {
-    addressPelamar P = LP.first;
-    int jumlah = 0;
+void tampilLamaran(ListRelasi LR) {
+    addressRelasi P = LR.first;
+    if (P == Nil) cout << "Data lamaran kosong." << endl;
     while (P != Nil) {
-        addressLamaran Q = P->daftarLamaran.first;
-        while (Q != Nil) {
-            addressLowongan R = cariLowongan(LL, Q->info.idLowongan);
-            cout << "\nID Lamaran       : " << Q->info.idLamaran;
-            cout << "\nPelamar          : " << P->info.nama;
-            cout << "\nID Pelamar       : " << P->info.idPelamar;
-            if (R != Nil) {
-                cout << "\nPerusahaan       : " << R->info.perusahaan;
-                cout << "\nPosisi           : " << R->info.posisi;
-            }
-            cout << "\nTanggal          : " << Q->info.tanggal;
-            cout << "\nStatus           : " << Q->info.status;
-            cout << "\n-----------------------------" << endl;
-            jumlah++;
-            Q = Q->next;
-        }
+        cout << "\nID Lamaran       : " << P->info.idLamaran
+             << "\nPelamar          : " << P->pelamar->info.nama
+             << "\nID Pelamar       : " << P->pelamar->info.idPelamar
+             << "\nPerusahaan       : " << P->lowongan->info.perusahaan
+             << "\nPosisi           : " << P->lowongan->info.posisi
+             << "\nTanggal          : " << P->info.tanggal
+             << "\nStatus           : " << P->info.status
+             << "\n-----------------------------" << endl;
         P = P->next;
     }
-    if (jumlah == 0) {
-        cout << "Data lamaran kosong." << endl;
-    }
 }
-
-void riwayatLamaran(ListPelamar LP, ListLowongan LL, string idPelamar) {
-    addressPelamar P = cariPelamar(LP, idPelamar);
-    if (P == Nil) {
-        cout << "Pelamar tidak ditemukan." << endl;
-        return;
-    }
-    addressLamaran Q = P->daftarLamaran.first;
-    if (Q == Nil) {
-        cout << "Pelamar belum memiliki lamaran." << endl;
-        return;
-    }
-    while (Q != Nil) {
-        addressLowongan R = cariLowongan(LL, Q->info.idLowongan);
-        cout << "\nID Lamaran : " << Q->info.idLamaran;
-        if (R != Nil) {
-            cout << "\nPerusahaan : " << R->info.perusahaan;
-            cout << "\nPosisi     : " << R->info.posisi;
-        }
-        cout << "\nTanggal    : " << Q->info.tanggal;
-        cout << "\nStatus     : " << Q->info.status;
-        cout << "\n-----------------------------" << endl;
-        Q = Q->next;
-    }
-}
-
-void pelamarBerdasarkanLowongan(ListPelamar LP, ListLowongan LL, string idLowongan) {
-    addressLowongan R = cariLowongan(LL, idLowongan);
-    if (R == Nil) {
-        cout << "Lowongan tidak ditemukan." << endl;
-        return;
-    }
-    cout << "\nPerusahaan : " << R->info.perusahaan;
-    cout << "\nPosisi     : " << R->info.posisi << endl;
-    addressPelamar P = LP.first;
-    int jumlah = 0;
-    while (P != Nil) {
-        addressLamaran Q = P->daftarLamaran.first;
-        while (Q != Nil) {
-            if (Q->info.idLowongan == idLowongan) {
-                cout << "\nID Pelamar : " << P->info.idPelamar;
-                cout << "\nNama       : " << P->info.nama;
-                cout << "\nPendidikan : " << P->info.pendidikan;
-                cout << "\nStatus     : " << Q->info.status;
-                cout << "\n-----------------------------" << endl;
+void riwayatLamaran(ListRelasi LR, addressBST Root, string idPelamar) {
+    addressBST T = cariBST(Root, idPelamar);
+    if (T == Nil) cout << "Pelamar tidak ditemukan." << endl;
+    else {
+        addressRelasi P = LR.first;
+        int jumlah = 0;
+        while (P != Nil) {
+            if (P->pelamar == T->data) {
+                cout << "\nID Lamaran : " << P->info.idLamaran
+                     << "\nPerusahaan : " << P->lowongan->info.perusahaan
+                     << "\nPosisi     : " << P->lowongan->info.posisi
+                     << "\nTanggal    : " << P->info.tanggal
+                     << "\nStatus     : " << P->info.status
+                     << "\n-----------------------------" << endl;
                 jumlah++;
             }
-            Q = Q->next;
+            P = P->next;
         }
-        P = P->next;
-    }
-    if (jumlah == 0) {
-        cout << "Belum ada pelamar pada lowongan ini." << endl;
+        if (jumlah == 0) cout << "Pelamar belum memiliki lamaran." << endl;
     }
 }
-
-bool updatePelamar(ListPelamar &L, string id, Pelamar X) {
-    addressPelamar P = cariPelamar(L, id);
-    if (P == Nil) {
-        return false;
+void pelamarBerdasarkanLowongan(ListRelasi LR, ListLowongan LL, string idLowongan) {
+    addressLowongan Q = cariLowongan(LL, idLowongan);
+    if (Q == Nil) cout << "Lowongan tidak ditemukan." << endl;
+    else {
+        cout << "\nPerusahaan : " << Q->info.perusahaan << "\nPosisi     : " << Q->info.posisi << endl;
+        addressRelasi P = LR.first;
+        int jumlah = 0;
+        while (P != Nil) {
+            if (P->lowongan == Q) {
+                cout << "\nID Pelamar : " << P->pelamar->info.idPelamar
+                     << "\nNama       : " << P->pelamar->info.nama
+                     << "\nPendidikan : " << P->pelamar->info.pendidikan
+                     << "\nStatus     : " << P->info.status
+                     << "\n-----------------------------" << endl;
+                jumlah++;
+            }
+            P = P->next;
+        }
+        if (jumlah == 0) cout << "Belum ada pelamar pada lowongan ini." << endl;
     }
-    P->info.nama = X.nama;
-    P->info.alamat = X.alamat;
-    P->info.noTelepon = X.noTelepon;
-    P->info.pendidikan = X.pendidikan;
-    P->info.keahlian = X.keahlian;
-    return true;
 }
-
+bool updatePelamar(addressBST Root, string id, Pelamar X) {
+    addressBST T = cariBST(Root, id);
+    bool berhasil = false;
+    if (T != Nil) {
+        T->data->info.nama = X.nama;
+        T->data->info.alamat = X.alamat;
+        T->data->info.noTelepon = X.noTelepon;
+        T->data->info.pendidikan = X.pendidikan;
+        T->data->info.keahlian = X.keahlian;
+        berhasil = true;
+    }
+    return berhasil;
+}
 bool updateLowongan(ListLowongan &L, string id, Lowongan X) {
     addressLowongan P = cariLowongan(L, id);
-    if (P == Nil) {
-        return false;
+    bool berhasil = false;
+    if (P != Nil) {
+        P->info.perusahaan = X.perusahaan;
+        P->info.posisi = X.posisi;
+        P->info.deskripsi = X.deskripsi;
+        P->info.persyaratan = X.persyaratan;
+        P->info.gaji = X.gaji;
+        berhasil = true;
     }
-    P->info.perusahaan = X.perusahaan;
-    P->info.posisi = X.posisi;
-    P->info.deskripsi = X.deskripsi;
-    P->info.persyaratan = X.persyaratan;
-    P->info.gaji = X.gaji;
-    return true;
+    return berhasil;
 }
-
-bool updateStatusLamaran(ListPelamar &L, string id, string status) {
-    addressLamaran P = cariLamaran(L, id);
-    if (P == Nil) {
-        return false;
+bool updateStatusLamaran(ListRelasi LR, string id, string status) {
+    addressRelasi P = cariLamaran(LR, id);
+    bool valid = status == "Menunggu" || status == "Diterima" || status == "Ditolak";
+    bool berhasil = false;
+    if (P != Nil && valid) {
+        P->info.status = status;
+        berhasil = true;
     }
-    if (status != "Menunggu" && status != "Diterima" && status != "Ditolak") {
-        return false;
-    }
-    P->info.status = status;
-    return true;
+    return berhasil;
 }
-
-void hapusSemuaLamaran(ListLamaran &L) {
-    addressLamaran P = L.first;
-    while (P != Nil) {
-        addressLamaran Q = P;
-        P = P->next;
-        dealokasiLamaran(Q);
-    }
-    L.first = Nil;
-}
-
-bool hapusLamaran(ListPelamar &L, string id) {
-    addressPelamar P = cariPemilikLamaran(L, id);
-    if (P == Nil) {
-        return false;
-    }
-    addressLamaran Q = P->daftarLamaran.first;
-    addressLamaran Prec = Nil;
-    while (Q != Nil && Q->info.idLamaran != id) {
-        Prec = Q;
-        Q = Q->next;
-    }
-    if (Q == Nil) {
-        return false;
-    }
-    if (Prec == Nil) {
-        P->daftarLamaran.first = Q->next;
-    } else {
-        Prec->next = Q->next;
-    }
-    dealokasiLamaran(Q);
-    return true;
-}
-
-bool hapusPelamar(ListPelamar &L, string id) {
-    addressPelamar P = L.first;
-    addressPelamar Prec = Nil;
-    while (P != Nil && P->info.idPelamar != id) {
+bool hapusLamaran(ListRelasi &L, string id) {
+    addressRelasi P = L.first;
+    addressRelasi Prec = Nil;
+    while (P != Nil && P->info.idLamaran != id) {
         Prec = P;
         P = P->next;
     }
-    if (P == Nil) {
-        return false;
+    bool berhasil = P != Nil;
+    if (berhasil) {
+        if (Prec == Nil) L.first = P->next;
+        else Prec->next = P->next;
+        dealokasiRelasi(P);
     }
-    hapusSemuaLamaran(P->daftarLamaran);
-    if (Prec == Nil) {
-        L.first = P->next;
-    } else {
-        Prec->next = P->next;
-    }
-    dealokasiPelamar(P);
-    return true;
+    return berhasil;
 }
-
-bool hapusLowongan(ListLowongan &L, ListPelamar &LP, string id) {
-    addressLowongan P = L.first;
-    addressLowongan Prec = Nil;
-    while (P != Nil && P->info.idLowongan != id) {
-        Prec = P;
-        P = P->next;
-    }
-    if (P == Nil) {
-        return false;
-    }
-    addressPelamar A = LP.first;
-    while (A != Nil) {
-        addressLamaran Q = A->daftarLamaran.first;
-        addressLamaran R = Nil;
-        while (Q != Nil) {
-            if (Q->info.idLowongan == id) {
-                addressLamaran Hapus = Q;
-                if (R == Nil) {
-                    A->daftarLamaran.first = Q->next;
-                } else {
-                    R->next = Q->next;
-                }
-                Q = Q->next;
-                dealokasiLamaran(Hapus);
+bool hapusPelamar(ListPelamar &L, ListRelasi &LR, addressBST &Root, string id) {
+    addressPelamar P = cariPelamar(L, id);
+    bool berhasil = P != Nil;
+    if (berhasil) {
+        addressRelasi R = LR.first;
+        addressRelasi PrecR = Nil;
+        while (R != Nil) {
+            if (R->pelamar == P) {
+                addressRelasi Hapus = R;
+                if (PrecR == Nil) LR.first = R->next;
+                else PrecR->next = R->next;
+                R = R->next;
+                dealokasiRelasi(Hapus);
             } else {
-                R = Q;
-                Q = Q->next;
+                PrecR = R;
+                R = R->next;
             }
         }
-        A = A->next;
+        addressPelamar Prec = Nil;
+        addressPelamar Q = L.first;
+        while (Q != Nil && Q != P) {
+            Prec = Q;
+            Q = Q->next;
+        }
+        if (Prec == Nil) L.first = P->next;
+        else Prec->next = P->next;
+        hapusBST(Root, id);
+        dealokasiPelamar(P);
     }
-    if (Prec == Nil) {
-        L.first = P->next;
-    } else {
-        Prec->next = P->next;
-    }
-    dealokasiLowongan(P);
-    return true;
+    return berhasil;
 }
+bool hapusLowongan(ListLowongan &L, ListRelasi &LR, string id) {
+    addressLowongan P = cariLowongan(L, id);
+    bool berhasil = P != Nil;
+    if (berhasil) {
+        addressRelasi R = LR.first;
+        addressRelasi PrecR = Nil;
+        while (R != Nil) {
+            if (R->lowongan == P) {
+                addressRelasi Hapus = R;
+                if (PrecR == Nil) LR.first = R->next;
+                else PrecR->next = R->next;
+                R = R->next;
+                dealokasiRelasi(Hapus);
+            } else {
+                PrecR = R;
+                R = R->next;
+            }
+        }
+        addressLowongan Prec = Nil;
+        addressLowongan Q = L.first;
+        while (Q != Nil && Q != P) {
+            Prec = Q;
+            Q = Q->next;
+        }
+        if (Prec == Nil) L.first = P->next;
+        else Prec->next = P->next;
+        dealokasiLowongan(P);
+    }
+    return berhasil;
+}
+void hapusSemuaData(ListPelamar &LP, ListLowongan &LL, ListRelasi &LR, addressBST &Root) {
+    addressRelasi R = LR.first;
+    while (R != Nil) {
+        addressRelasi Hapus = R;
+        R = R->next;
+        dealokasiRelasi(Hapus);
+    }
+    LR.first = Nil;
 
-void hapusSemuaData(ListPelamar &LP, ListLowongan &LL) {
+    addressBST T = Root;
+    while (T != Nil) {
+        string id = T->data->info.idPelamar;
+        hapusBST(Root, id);
+        T = Root;
+        if (T != Nil) {
+            while (T->left != Nil) T = T->left;
+        }
+    }
+    Root = Nil;
+
     addressPelamar P = LP.first;
     while (P != Nil) {
-        addressPelamar Q = P;
+        addressPelamar Hapus = P;
         P = P->next;
-        hapusSemuaLamaran(Q->daftarLamaran);
-        dealokasiPelamar(Q);
+        dealokasiPelamar(Hapus);
     }
     LP.first = Nil;
-    addressLowongan R = LL.first;
-    while (R != Nil) {
-        addressLowongan S = R;
-        R = R->next;
-        dealokasiLowongan(S);
+
+    addressLowongan Q = LL.first;
+    while (Q != Nil) {
+        addressLowongan Hapus = Q;
+        Q = Q->next;
+        dealokasiLowongan(Hapus);
     }
     LL.first = Nil;
 }
